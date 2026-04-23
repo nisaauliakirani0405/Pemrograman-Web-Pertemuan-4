@@ -12,14 +12,14 @@ body {
     background-color: #f9f9f9;
 }
 
-/* Container utama (max-width + center) */
+/* Container utama */
 .container {
     max-width: 900px;
     margin: 0 auto;
     padding: 0 20px;
 }
 
-/* Header + Nav (menggunakan Flexbox) */
+/* Header + Nav */
 .site-header {
     background-color: #2c3e50;
     color: white;
@@ -50,20 +50,21 @@ body {
     font-weight: 500;
     padding: 0.4rem 0.8rem;
     border-radius: 6px;
-    transition: all 0.2s;
+    transition: all 0.3s ease;
 }
 
 .nav-link:hover {
     background-color: rgba(255,255,255,0.15);
 }
 
-.nav-link:focus-visible {
-    outline: 3px solid #3498db;
-    outline-offset: 2px;
-}
-
 .nav-link.current {
     background-color: #3498db;
+}
+
+.nav-link.active {
+    background-color: #3498db !important;
+    color: white;
+    font-weight: bold;
 }
 
 /* Section */
@@ -101,7 +102,7 @@ h2 {
     color: white;
 }
 
-/* Form */
+/* ==================== FORM STYLING ==================== */
 .review-form {
     margin-top: 1.5rem;
 }
@@ -117,22 +118,35 @@ h2 {
 }
 
 .form-group input,
-.form-group textarea,
-.form-group select {
+.form-group textarea {
     width: 100%;
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 1rem;
+    transition: all 0.3s ease;
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
     outline: none;
     border-color: #3498db;
-    box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
 }
 
+/* Error State - Penting untuk Form Validation */
+.form-group.error input,
+.form-group.error textarea {
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.25);
+}
+
+.form-group.error label {
+    color: #e74c3c;
+    font-weight: 600;
+}
+
+/* Button Submit */
 .btn-submit {
     background-color: #27ae60;
     color: white;
@@ -141,16 +155,21 @@ h2 {
     font-size: 1.1rem;
     border-radius: 6px;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.3s ease;
 }
 
 .btn-submit:hover {
     background-color: #219653;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
 }
 
-.btn-submit:focus-visible {
-    outline: 3px solid #27ae60;
-    outline-offset: 3px;
+/* Gambar Novel */
+.novel-img {
+    width: 200px;
+    margin-top: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 
 /* Footer */
@@ -160,10 +179,4 @@ h2 {
     text-align: center;
     padding: 1.5rem 0;
     margin-top: 3rem;
-}
-
-.novel-img{
-    width:200px;
-    margin-top:10px;
-    border-radius:8px;
 }
