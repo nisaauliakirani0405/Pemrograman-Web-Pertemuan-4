@@ -21,23 +21,22 @@
     </header>
 
     <main class="container">
+        <!-- Tentang Saya -->
         <section id="tentang" class="section tentang">
             <h2>Tentang Saya</h2>
             <p>
                 Halo! Saya <strong>Nisa Aulia Kirani</strong> dari Mataram.<br>
-                Saya sangat menyukai dunia novel, terutama genre <em>romance</em>, <em>action</em>, dan <em>thriller</em>.
+                Saya sangat menyukai dunia novel, terutama genre <em>romance</em>, <em>action</em>, dan <em>thriller</em>.<br>
                 Membaca adalah cara saya melepas penat dan menjelajahi cerita-cerita luar biasa.
             </p>
-
             <p>
-                Salah satu novel yang saya baca adalah <u>Laut Bercerita</u>.
-                Novel ini memiliki cover yang bagus bertemakan laut.
-                Bercerita tentang perjuangan aktivis di masa Orde Baru.
+                Salah satu novel yang saya baca adalah <u>Laut Bercerita</u>.<br>
+                Novel ini memiliki cover yang bagus bertemakan laut. Bercerita tentang perjuangan aktivis di masa Orde Baru.
             </p>
-            
             <img src="cover_novel.jpeg" alt="Cover Novel Laut Bercerita" class="novel-img">
         </section>
 
+        <!-- Novel Favorit -->
         <section id="favorit" class="section favorit">
             <h2>Novel Favorit Saya</h2>
             <table class="novel-table">
@@ -50,57 +49,86 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Laut Bercerita</td>
-                        <td>Leila S. Chudori</td>
-                        <td>2017</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Bumi dan Lukanya</td>
-                        <td>Reviana Aprilliandini</td>
-                        <td>2022</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Everything Becomes F: The Perfect Insider</td>
-                        <td>Hiroshi Mori</td>
-                        <td>1996</td>
-                    </tr>
+                    <tr><td>1</td><td>Laut Bercerita</td><td>Leila S. Chudori</td><td>2017</td></tr>
+                    <tr><td>2</td><td>Bumi dan Lukanya</td><td>Reviana Aprilliandini</td><td>2022</td></tr>
+                    <tr><td>3</td><td>Everything Becomes F: The Perfect Insider</td><td>Hiroshi Mori</td><td>1996</td></tr>
                 </tbody>
             </table>
         </section>
 
+              <!-- Bagikan Review -->
         <section id="review" class="section review">
             <h2>Bagikan Review Novel Favoritmu</h2>
-            <form action="#" method="post" class="review-form" novalidate>
+
+            <?php
+            include 'config.php';
+
+            $pesan = "";
+
+            if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+                $nama    = trim($_POST['nama'] ?? '');
+                $email   = trim($_POST['email'] ?? '');
+                $tanggal = $_POST['tanggal'] ?? null;
+                $rating  = $_POST['rating'] ?? null;
+                $ulasan  = trim($_POST['ulasan'] ?? '');
+
+                if ($nama && $email && $ulasan) {
+
+                    $stmt = $conn->prepare("INSERT INTO ulasan (nama, email, tanggal, rating, ulasan) VALUES (?, ?, ?, ?, ?)");
+
+                    if ($stmt) {
+                        $stmt->bind_param("sssis", $nama, $email, $tanggal, $rating, $ulasan);
+
+                        if ($stmt->execute()) {
+                            $pesan = "<p style='color:green; font-weight:bold; padding:15px; background:#d4edda; border:2px solid green; border-radius:8px;'>
+                                        ✅ BERHASIL! Ulasan dari <strong>" . htmlspecialchars($nama) . "</strong> telah disimpan ke database.
+                                      </p>";
+                        } else {
+                            $pesan = "<p style='color:red; padding:15px; background:#f8d7da; border:2px solid red; border-radius:8px;'>
+                                        ❌ Gagal menyimpan (Execute Error): " . $stmt->error . "
+                                      </p>";
+                        }
+                        $stmt->close();
+                    } else {
+                        $pesan = "<p style='color:red; padding:15px; background:#f8d7da; border:2px solid red; border-radius:8px;'>
+                                    ❌ Prepare Statement Gagal: " . $conn->error . "
+                                  </p>";
+                    }
+                } else {
+                    $pesan = "<p style='color:red; padding:15px; background:#f8d7da; border:2px solid red; border-radius:8px;'>
+                                ❌ Nama, Email, dan Ulasan wajib diisi.
+                              </p>";
+                }
+            }
+
+            $conn->close();
+            ?>
+
+            <?= $pesan ?>
+
+            <form action="" method="post" class="review-form" novalidate>
                 <div class="form-group">
                     <label for="nama">Nama Lengkap</label>
                     <input type="text" id="nama" name="nama" required>
                 </div>
-
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" required>
                 </div>
-
                 <div class="form-group">
                     <label for="tanggal">Tanggal Selesai Membaca</label>
                     <input type="date" id="tanggal" name="tanggal">
                 </div>
-
                 <div class="form-group">
                     <label for="rating">Rating (1–5)</label>
                     <input type="number" id="rating" name="rating" min="1" max="5" step="1">
                 </div>
-
                 <div class="form-group">
                     <label for="ulasan">Ulasan / Kesan</label>
-                    <textarea id="ulasan" name="ulasan" rows="5" required 
+                    <textarea id="ulasan" name="ulasan" rows="5" required
                               placeholder="Ceritakan apa yang kamu rasakan setelah membaca..."></textarea>
                 </div>
-
                 <button type="submit" class="btn-submit">Kirim Ulasan</button>
             </form>
         </section>
@@ -112,7 +140,6 @@
         </div>
     </footer>
 
-    <!-- JavaScript -->
     <script src="script.js"></script>
 </body>
 </html>
