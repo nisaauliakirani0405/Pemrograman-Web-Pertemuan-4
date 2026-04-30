@@ -12,8 +12,8 @@
         <div class="container">
             <h1 class="main-title">Pojok Membaca</h1>
             <nav class="main-nav">
-                <a href="index.html" class="nav-link">Kembali ke Beranda</a>
-                <a href="page2.html" class="nav-link current">Tentang Novel Lainnya</a>
+                <a href="index.php" class="nav-link">Kembali ke Beranda</a>
+                <a href="page2.php" class="nav-link current">Tentang Novel Lainnya</a>
             </nav>
         </div>
     </header>

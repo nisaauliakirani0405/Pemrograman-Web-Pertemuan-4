@@ -1,3 +1,43 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+include 'config.php';
+
+$pesan = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // Ambil data
+    $nama    = trim($_POST['nama'] ?? '');
+    $email   = trim($_POST['email'] ?? '');
+    $tanggal = !empty($_POST['tanggal']) ? $_POST['tanggal'] : null;
+    $rating  = !empty($_POST['rating']) ? (int)$_POST['rating'] : null;
+    $ulasan  = trim($_POST['ulasan'] ?? '');
+
+    // Cek apakah data sampai ke sini
+    if (empty($nama) || empty($email) || empty($ulasan)) {
+        $pesan = "<p style='color:red;'>⚠️ Harap isi Nama, Email, dan Ulasan!</p>";
+    } else {
+        // PERHATIKAN: Kolom 'id' dan 'created_at' TIDAK DIMASUKKAN karena OTOMATIS
+        $sql  = "INSERT INTO ulasan (nama, email, tanggal, rating, ulasan) VALUES (?, ?, ?, ?, ?)";
+        $stmt = $conn->prepare($sql);
+        
+        if ($stmt) {
+            $stmt->bind_param("sssis", $nama, $email, $tanggal, $rating, $ulasan);
+
+            if ($stmt->execute()) {
+                $pesan = "<p style='color:green;'>✅ BERHASIL! Silakan cek phpMyAdmin.</p>";
+            } else {
+                $pesan = "<p style='color:red;'>❌ Gagal Eksekusi: " . $stmt->error . "</p>";
+            }
+            $stmt->close();
+        } else {
+            $pesan = "<p style='color:red;'>❌ Masalah Query: " . $conn->error . "</p>";
+        }
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -15,7 +55,7 @@
                 <a href="#tentang" class="nav-link">Tentang Saya</a>
                 <a href="#favorit" class="nav-link">Novel Favorit</a>
                 <a href="#review" class="nav-link">Bagikan Review</a>
-                <a href="page2.html" class="nav-link">Tentang Novel Lainnya</a>
+                <a href="page2.php" class="nav-link">Tentang Novel Lainnya</a>
             </nav>
         </div>
     </header>
@@ -56,58 +96,13 @@
             </table>
         </section>
 
-              <!-- Bagikan Review -->
+            <!-- Bagikan Review -->
         <section id="review" class="section review">
             <h2>Bagikan Review Novel Favoritmu</h2>
 
-            <?php
-            include 'config.php';
+            <?php echo $pesan; ?>
 
-            $pesan = "";
-
-            if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-                $nama    = trim($_POST['nama'] ?? '');
-                $email   = trim($_POST['email'] ?? '');
-                $tanggal = $_POST['tanggal'] ?? null;
-                $rating  = $_POST['rating'] ?? null;
-                $ulasan  = trim($_POST['ulasan'] ?? '');
-
-                if ($nama && $email && $ulasan) {
-
-                    $stmt = $conn->prepare("INSERT INTO ulasan (nama, email, tanggal, rating, ulasan) VALUES (?, ?, ?, ?, ?)");
-
-                    if ($stmt) {
-                        $stmt->bind_param("sssis", $nama, $email, $tanggal, $rating, $ulasan);
-
-                        if ($stmt->execute()) {
-                            $pesan = "<p style='color:green; font-weight:bold; padding:15px; background:#d4edda; border:2px solid green; border-radius:8px;'>
-                                        ✅ BERHASIL! Ulasan dari <strong>" . htmlspecialchars($nama) . "</strong> telah disimpan ke database.
-                                      </p>";
-                        } else {
-                            $pesan = "<p style='color:red; padding:15px; background:#f8d7da; border:2px solid red; border-radius:8px;'>
-                                        ❌ Gagal menyimpan (Execute Error): " . $stmt->error . "
-                                      </p>";
-                        }
-                        $stmt->close();
-                    } else {
-                        $pesan = "<p style='color:red; padding:15px; background:#f8d7da; border:2px solid red; border-radius:8px;'>
-                                    ❌ Prepare Statement Gagal: " . $conn->error . "
-                                  </p>";
-                    }
-                } else {
-                    $pesan = "<p style='color:red; padding:15px; background:#f8d7da; border:2px solid red; border-radius:8px;'>
-                                ❌ Nama, Email, dan Ulasan wajib diisi.
-                              </p>";
-                }
-            }
-
-            $conn->close();
-            ?>
-
-            <?= $pesan ?>
-
-            <form action="" method="post" class="review-form" novalidate>
+            <form action="" method="post" class="review-form">
                 <div class="form-group">
                     <label for="nama">Nama Lengkap</label>
                     <input type="text" id="nama" name="nama" required>
@@ -117,17 +112,17 @@
                     <input type="email" id="email" name="email" required>
                 </div>
                 <div class="form-group">
-                    <label for="tanggal">Tanggal Selesai Membaca</label>
+                    <label for="tanggal">Tanggal Selesai Membaca (opsional)</label>
                     <input type="date" id="tanggal" name="tanggal">
                 </div>
                 <div class="form-group">
-                    <label for="rating">Rating (1–5)</label>
-                    <input type="number" id="rating" name="rating" min="1" max="5" step="1">
+                    <label for="rating">Rating (1–5) - opsional</label>
+                    <input type="number" id="rating" name="rating" min="1" max="5">
                 </div>
                 <div class="form-group">
                     <label for="ulasan">Ulasan / Kesan</label>
-                    <textarea id="ulasan" name="ulasan" rows="5" required
-                              placeholder="Ceritakan apa yang kamu rasakan setelah membaca..."></textarea>
+                    <textarea id="ulasan" name="ulasan" rows="6" required
+                              placeholder="Ceritakan kesanmu setelah membaca novel..."></textarea>
                 </div>
                 <button type="submit" class="btn-submit">Kirim Ulasan</button>
             </form>

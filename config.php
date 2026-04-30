@@ -1,8 +1,8 @@
 <?php
 $host = 'localhost';
-$db   = 'pojok_membaca';
 $user = 'root';
-$pass = '';                     
+$pass = ''; 
+$db   = 'pojok_membaca';
 
 $conn = new mysqli($host, $user, $pass, $db);
 
